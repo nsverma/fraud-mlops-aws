@@ -27,7 +27,7 @@ components; `Time` and `Amount` are raw; `Class` is the label.
 
 ## Demo app
 
-A web app you can show to anyone: [**live demo**](https://YOUR-APP.streamlit.app) <!-- replace with your app's address -->
+A web app you can show to anyone: [**live demo**](https://fraud-detection-sudhanshu.streamlit.app/) <!-- replace with your app's address -->
 
 | Page | What it shows |
 | --- | --- |
