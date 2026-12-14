@@ -1,0 +1,7 @@
+# The demo app's packages. Streamlit Community Cloud installs from this file because it sits next
+# to the app's entry point (app/streamlit_app.py). `make install` installs it too.
+streamlit>=1.45
+xgboost>=2.0
+pandas>=2.0
+numpy>=1.26
+boto3>=1.34

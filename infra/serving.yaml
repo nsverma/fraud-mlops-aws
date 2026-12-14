@@ -1,0 +1,240 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Fraud MLOps - serving and monitoring stack: inference API Lambdas (staging, prod),
+  hourly drift monitor, drift alarm (the "model decay trigger") and the
+  EventBridge rule that retrains the model when the alarm fires.
+  SageMaker endpoints themselves are created by scripts/deploy.py because they
+  change with every approved model version.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fraud-mlops
+  CoreStackName:
+    Type: String
+    Default: fraud-mlops-core
+  LambdaCodeKey:
+    Type: String
+    Description: S3 key of the Lambda zip in the artifact bucket (from scripts/package_lambdas.py).
+  DriftAlarmThreshold:
+    Type: Number
+    Default: 0.2
+    Description: >
+      Alarm when this share of features (0-1) has PSI above PsiThreshold.
+      0.2 with 31 features means 7 or more drifted features.
+  PsiThreshold:
+    Type: Number
+    Default: 0.2
+    Description: PSI above which one feature counts as drifted.
+  DriftWindowHours:
+    Type: Number
+    Default: 24
+  DriftMinRecords:
+    Type: Number
+    Default: 200
+  DriftSchedule:
+    Type: String
+    Default: rate(1 hour)
+  EnableAutoRetrain:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: Start the training pipeline automatically when the drift alarm fires.
+
+Conditions:
+  AutoRetrain: !Equals [!Ref EnableAutoRetrain, "true"]
+
+Resources:
+  # ------------------------------------------------------------ inference API
+  InferenceApiStagingLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectName}-api-staging"
+      RetentionInDays: 30
+
+  InferenceApiStaging:
+    Type: AWS::Lambda::Function
+    DependsOn: InferenceApiStagingLogs
+    Properties:
+      FunctionName: !Sub "${ProjectName}-api-staging"
+      Description: Fraud scoring API (staging endpoint)
+      Runtime: python3.12
+      Handler: inference_api.handler
+      Timeout: 60
+      MemorySize: 256
+      Role:
+        Fn::ImportValue: !Sub "${CoreStackName}-LambdaExecutionRoleArn"
+      Code:
+        S3Bucket:
+          Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+        S3Key: !Ref LambdaCodeKey
+      Environment:
+        Variables:
+          ENDPOINT_NAME: !Sub "${ProjectName}-staging"
+          STAGE: staging
+          LOG_BUCKET:
+            Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+          LOG_PREFIX: inference-logs
+          DECISION_THRESHOLD: "0.5"  # fallback; the deployed model's threshold comes from its deployment record
+
+  InferenceApiProdLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectName}-api-prod"
+      RetentionInDays: 30
+
+  InferenceApiProd:
+    Type: AWS::Lambda::Function
+    DependsOn: InferenceApiProdLogs
+    Properties:
+      FunctionName: !Sub "${ProjectName}-api-prod"
+      Description: Fraud scoring API (production endpoint)
+      Runtime: python3.12
+      Handler: inference_api.handler
+      Timeout: 30
+      MemorySize: 256
+      Role:
+        Fn::ImportValue: !Sub "${CoreStackName}-LambdaExecutionRoleArn"
+      Code:
+        S3Bucket:
+          Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+        S3Key: !Ref LambdaCodeKey
+      Environment:
+        Variables:
+          ENDPOINT_NAME: !Sub "${ProjectName}-prod"
+          STAGE: prod
+          LOG_BUCKET:
+            Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+          LOG_PREFIX: inference-logs
+          DECISION_THRESHOLD: "0.5"  # fallback; the deployed model's threshold comes from its deployment record
+
+  ApiErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${ProjectName}-api-prod-errors"
+      AlarmDescription: The production inference API is throwing errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref InferenceApiProd
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::ImportValue: !Sub "${CoreStackName}-AlertsTopicArn"
+
+  # ------------------------------------------------------------ drift monitor
+  DriftMonitorLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectName}-drift-monitor"
+      RetentionInDays: 30
+
+  DriftMonitor:
+    Type: AWS::Lambda::Function
+    DependsOn: DriftMonitorLogs
+    Properties:
+      FunctionName: !Sub "${ProjectName}-drift-monitor"
+      Description: Hourly PSI drift check of production traffic vs the training baseline
+      Runtime: python3.12
+      Handler: drift_monitor.handler
+      Timeout: 300
+      MemorySize: 1024
+      Role:
+        Fn::ImportValue: !Sub "${CoreStackName}-LambdaExecutionRoleArn"
+      Code:
+        S3Bucket:
+          Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+        S3Key: !Ref LambdaCodeKey
+      Environment:
+        Variables:
+          LOG_BUCKET:
+            Fn::ImportValue: !Sub "${CoreStackName}-ArtifactBucketName"
+          ENDPOINT_NAME: !Sub "${ProjectName}-prod"
+          STAGE: prod
+          LOG_PREFIX: inference-logs
+          MONITORING_PREFIX: monitoring
+          WINDOW_HOURS: !Ref DriftWindowHours
+          MIN_RECORDS: !Ref DriftMinRecords
+          PSI_THRESHOLD: !Ref PsiThreshold
+          METRIC_NAMESPACE: FraudMLOps/Drift
+
+  DriftScheduleRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: !Sub "${ProjectName}-drift-schedule"
+      ScheduleExpression: !Ref DriftSchedule
+      Targets:
+        - Id: drift-monitor
+          Arn: !GetAtt DriftMonitor.Arn
+
+  DriftSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref DriftMonitor
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt DriftScheduleRule.Arn
+
+  # The "model decay trigger" from the MLOps diagram.
+  DriftAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${ProjectName}-drift-prod"
+      AlarmDescription: >
+        Too many input features have drifted away from the training baseline
+        (PSI above threshold). Fires the retraining pipeline when auto-retrain is on.
+      Namespace: FraudMLOps/Drift
+      MetricName: DriftedFeatureShare
+      Dimensions:
+        - Name: Endpoint
+          Value: !Sub "${ProjectName}-prod"
+      Statistic: Maximum
+      Period: 3600
+      EvaluationPeriods: 1
+      Threshold: !Ref DriftAlarmThreshold
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - Fn::ImportValue: !Sub "${CoreStackName}-AlertsTopicArn"
+      OKActions:
+        - Fn::ImportValue: !Sub "${CoreStackName}-AlertsTopicArn"
+
+  # Feedback loop: alarm -> EventBridge -> SageMaker Pipeline (retrain on data/raw/latest/).
+  RetrainOnDriftRule:
+    Type: AWS::Events::Rule
+    Condition: AutoRetrain
+    Properties:
+      Name: !Sub "${ProjectName}-retrain-on-drift"
+      Description: Start the training pipeline when the drift alarm goes into ALARM
+      EventPattern:
+        source: [aws.cloudwatch]
+        detail-type: [CloudWatch Alarm State Change]
+        resources: [!GetAtt DriftAlarm.Arn]
+        detail:
+          state:
+            value: [ALARM]
+      Targets:
+        - Id: training-pipeline
+          Arn:
+            Fn::ImportValue: !Sub "${CoreStackName}-PipelineArn"
+          RoleArn:
+            Fn::ImportValue: !Sub "${CoreStackName}-EventsInvokeRoleArn"
+          SageMakerPipelineParameters:
+            PipelineParameterList:
+              - Name: ModelApprovalStatus
+                Value: PendingManualApproval
+
+Outputs:
+  InferenceApiStagingName:
+    Value: !Ref InferenceApiStaging
+  InferenceApiProdName:
+    Value: !Ref InferenceApiProd
+  DriftMonitorName:
+    Value: !Ref DriftMonitor
+  DriftAlarmName:
+    Value: !Ref DriftAlarm

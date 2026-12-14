@@ -1,0 +1,6 @@
+# Test and lint tools (no AWS account needed to run the test suite).
+pytest>=8
+moto[s3,sagemaker,cloudwatch,sts]>=5
+xgboost>=1.7
+ruff>=0.5
+cfn-lint>=1

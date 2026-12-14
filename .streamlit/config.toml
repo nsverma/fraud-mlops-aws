@@ -1,0 +1,12 @@
+# Streamlit settings for the demo app (read from the folder you run `streamlit run` in, and by
+# Streamlit Community Cloud from the repository root).
+
+[theme]
+base = "light"
+primaryColor = "#257de0"
+
+[client]
+toolbarMode = "minimal"   # hide the developer menu and "Deploy" button for viewers
+
+[browser]
+gatherUsageStats = false

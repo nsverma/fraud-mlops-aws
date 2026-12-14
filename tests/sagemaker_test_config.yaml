@@ -1,0 +1,6 @@
+# Loaded via SAGEMAKER_USER_CONFIG_OVERRIDE in conftest.py: tests send no SDK telemetry.
+SchemaVersion: "1.0"
+SageMaker:
+  PythonSDK:
+    Modules:
+      TelemetryOptOut: true

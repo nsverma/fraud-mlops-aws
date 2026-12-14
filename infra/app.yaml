@@ -1,0 +1,250 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Fraud detection demo app on AWS: an ECR repository and a CodeBuild project that builds the
+  container image, and an Amazon ECS Express Mode service that runs it behind an HTTPS load
+  balancer. Independent of the core and serving stacks, so the app can stay up after they are
+  deleted. Deployed by `make app-deploy` (scripts/deploy_app.py).
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: fraud-mlops
+    AllowedPattern: "[a-z0-9-]+"
+  ImageTag:
+    Type: String
+    Default: ""
+    Description: >-
+      Image tag to run. Empty creates only the repository and the build project; the deploy
+      script builds the image, then deploys again with its tag.
+  LiveMode:
+    Type: String
+    Default: "off"
+    AllowedValues: ["off", "on"]
+    Description: >-
+      "on" lets the hosted app call your live scoring API and read drift reports (any visitor can
+      then send transactions to production). "off" uses only the built-in model.
+  Cpu:
+    Type: String
+    Default: "512"
+    AllowedValues: ["512", "1024"]
+    Description: CPU units for the container (512 = 0.5 vCPU)
+  Memory:
+    Type: String
+    Default: "1024"
+    AllowedValues: ["1024", "2048"]
+    Description: Memory in MiB
+
+Conditions:
+  HasImage: !Not [!Equals [!Ref ImageTag, ""]]
+  LiveOn: !Equals [!Ref LiveMode, "on"]
+
+Resources:
+  # ------------------------------------------------------------------ image build
+  SourceBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-sources
+            Status: Enabled
+            ExpirationInDays: 30
+
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${ProjectName}-app
+      EmptyOnDelete: true
+      ImageScanningConfiguration:
+        ScanOnPush: true
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules": [{"rulePriority": 1, "description": "keep the last 10 images",
+            "selection": {"tagStatus": "any", "countType": "imageCountMoreThan", "countNumber": 10},
+            "action": {"type": "expire"}}]}
+
+  BuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: codebuild.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: build-and-push-image
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/${ProjectName}-app-image*
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: !Sub ${SourceBucket.Arn}/*
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                Resource: !GetAtt Repository.Arn
+
+  BuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub ${ProjectName}-app-image
+      Description: Builds the demo app's container image and pushes it to ECR
+      ServiceRole: !GetAtt BuildRole.Arn
+      TimeoutInMinutes: 20
+      Artifacts:
+        Type: NO_ARTIFACTS
+      Source:
+        Type: S3
+        Location: !Sub ${SourceBucket}/app-source.zip
+        BuildSpec: |
+          version: 0.2
+          phases:
+            pre_build:
+              commands:
+                - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login --username AWS --password-stdin "${REPO_URI%%/*}"
+            build:
+              commands:
+                - docker build -t "$REPO_URI:$IMAGE_TAG" .
+            post_build:
+              commands:
+                - test "$CODEBUILD_BUILD_SUCCEEDING" = "1" && docker push "$REPO_URI:$IMAGE_TAG"
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/amazonlinux-x86_64-standard:5.0
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: REPO_URI
+            Value: !GetAtt Repository.RepositoryUri
+          - Name: IMAGE_TAG
+            Value: latest
+      LogsConfig:
+        CloudWatchLogs:
+          Status: ENABLED
+
+  # ------------------------------------------------------------------ running the app
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Lets ECS pull the image and write container logs
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  InfrastructureRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Lets ECS Express Mode create the load balancer, security groups and scaling for the app
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AmazonECSInfrastructureRoleforExpressGatewayServices
+
+  TaskRole:
+    Type: AWS::IAM::Role
+    Condition: LiveOn
+    Properties:
+      Description: What the app may do in live mode, and nothing more
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: ecs-tasks.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: live-mode
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [lambda:InvokeFunction, lambda:GetFunction]
+                Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${ProjectName}-api-*
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub arn:${AWS::Partition}:s3:::${ProjectName}-${AWS::AccountId}-${AWS::Region}/monitoring/*
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${ProjectName}-core/*
+              - Effect: Allow
+                Action: cloudwatch:DescribeAlarms
+                Resource: "*"
+
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub ${ProjectName}-app
+
+  Service:
+    Type: AWS::ECS::ExpressGatewayService
+    Condition: HasImage
+    Properties:
+      ServiceName: !Sub ${ProjectName}-app
+      Cluster: !Ref Cluster
+      Cpu: !Ref Cpu
+      Memory: !Ref Memory
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      InfrastructureRoleArn: !GetAtt InfrastructureRole.Arn
+      TaskRoleArn: !If [LiveOn, !GetAtt TaskRole.Arn, !Ref AWS::NoValue]
+      HealthCheckPath: /_stcore/health
+      PrimaryContainer:
+        Image: !Sub ${Repository.RepositoryUri}:${ImageTag}
+        ContainerPort: 8501
+        Environment:
+          - Name: DEMO_LIVE_MODE
+            Value: !Ref LiveMode
+          - Name: PROJECT_NAME
+            Value: !Ref ProjectName
+          - Name: AWS_REGION
+            Value: !Ref AWS::Region
+      ScalingTarget:
+        MinTaskCount: 1
+        MaxTaskCount: 1
+
+Outputs:
+  AppUrl:
+    Condition: HasImage
+    Description: The app's public address
+    Value: !GetAtt Service.Endpoint
+  ServiceArn:
+    Condition: HasImage
+    Value: !GetAtt Service.ServiceArn
+  RepositoryUri:
+    Value: !GetAtt Repository.RepositoryUri
+  BuildProjectName:
+    Value: !Ref BuildProject
+  SourceBucketName:
+    Value: !Ref SourceBucket
+  ImageTag:
+    Value: !Ref ImageTag
+  LiveMode:
+    Value: !Ref LiveMode

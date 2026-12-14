@@ -1,0 +1,79 @@
+# Deployment: staging -> integration tests -> manual approval -> production.
+#
+# Triggered by:
+#   * repository_dispatch "model-approved", sent by EventBridge when a model
+#     version is approved in the SageMaker Model Registry (see infra/core.yaml), or
+#   * a manual run from the Actions tab.
+#
+# The production job uses the GitHub environment "production". Add required
+# reviewers to that environment (Settings > Environments) and the job waits for
+# a human to click "Approve": that is the manual gate before production.
+name: deploy
+
+on:
+  repository_dispatch:
+    types: [model-approved]
+  workflow_dispatch:
+    inputs:
+      model_package_arn:
+        description: Model package ARN (leave empty for the latest Approved version)
+        required: false
+        default: ""
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  SAGEMAKER_SUPPRESS_V2_WARNING: "1"
+  MODEL_PACKAGE_ARN: ${{ github.event.client_payload.model_package_arn || inputs.model_package_arn }}
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    outputs:
+      model_package_arn: ${{ steps.deploy.outputs.model_package_arn }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy to the staging endpoint (serverless)
+        id: deploy
+        run: python -m scripts.deploy --stage staging
+      - name: Integration and behavioural tests
+        run: python -m scripts.integration_test --stage staging
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      MODEL_PACKAGE_ARN: ${{ needs.staging.outputs.model_package_arn }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 3600
+      - name: Deploy to production (blue/green with auto-rollback)
+        run: python -m scripts.deploy --stage prod
+      - name: Smoke tests
+        run: python -m scripts.integration_test --stage prod --smoke

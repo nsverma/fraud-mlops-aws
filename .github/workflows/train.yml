@@ -1,0 +1,52 @@
+# Training: when ML or pipeline code changes on main, test it, then upsert the
+# SageMaker Pipeline and run it. A successful run registers a new model version
+# as PendingManualApproval in the Model Registry.
+name: train
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/ml/**"
+      - "src/pipeline/**"
+      - "requirements.txt"
+  workflow_dispatch:
+    inputs:
+      tuning:
+        description: Use hyperparameter tuning (slower, more training jobs)
+        type: boolean
+        default: false
+
+permissions:
+  id-token: write   # OIDC: exchange the GitHub token for short-lived AWS credentials
+  contents: read
+
+env:
+  SAGEMAKER_SUPPRESS_V2_WARNING: "1"
+
+concurrency:
+  group: train
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-duration-seconds: 7200
+      - name: Run the SageMaker Pipeline
+        run: python -m src.pipeline.run_pipeline --wait ${{ inputs.tuning && '--tuning' || '' }}

@@ -1,0 +1,14 @@
+# Keep the image small and free of data and secrets when building with Docker locally.
+# (`make app-deploy` sends only the files the Dockerfile copies, listed in scripts/deploy_app.py.)
+.git
+.github
+.venv
+data
+build
+tests
+infra
+**/__pycache__
+**/.pytest_cache
+.ruff_cache
+*.zip
+.env

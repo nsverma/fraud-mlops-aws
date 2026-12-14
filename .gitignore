@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+data/
+.pytest_cache/
+.ruff_cache/
+.env
+*.zip
+pipeline-definition.json
+.DS_Store

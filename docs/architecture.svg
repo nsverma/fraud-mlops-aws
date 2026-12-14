@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="960" viewBox="0 0 1780 960"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#D81B60"/></marker></defs><rect width="1780" height="960" fill="#FFFFFF"/>
+<text x="60" y="58" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="800" fill="#1F2937" text-anchor="start">Credit card fraud detection: end-to-end MLOps on AWS</text>
+<text x="60" y="92" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="400" fill="#4B5563" text-anchor="start">Kaggle ULB dataset (284,807 transactions, 0.17% fraud) · XGBoost scored in real time · drift-triggered retraining</text>
+<rect x="380" y="155" width="1320" height="170" rx="14" fill="#F5F7FA" stroke="#E5E7EB"/>
+<text x="400" y="185" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="700" fill="#374151" text-anchor="start">Training pipeline · SageMaker Pipelines</text>
+<rect x="380" y="375" width="1320" height="170" rx="14" fill="#F5F7FA" stroke="#E5E7EB"/>
+<text x="1460" y="405" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="700" fill="#374151" text-anchor="end">Delivery · GitHub Actions + SageMaker endpoints</text>
+<rect x="380" y="615" width="1320" height="170" rx="14" fill="#F5F7FA" stroke="#E5E7EB"/>
+<text x="1680" y="645" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="700" fill="#374151" text-anchor="end">Serving and monitoring · Lambda, S3, CloudWatch, EventBridge</text>
+<rect x="60" y="205" width="190" height="100" rx="10" fill="#FFFFFF" stroke="#78909C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="155.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#78909C" text-anchor="middle" letter-spacing="0.6">KAGGLE · ULB</text>
+<text x="155.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Card transactions</text>
+<text x="155.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">284,807 rows,</text>
+<text x="155.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">0.17% fraud</text>
+<rect x="60" y="425" width="190" height="100" rx="10" fill="#FFFFFF" stroke="#78909C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="155.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#78909C" text-anchor="middle" letter-spacing="0.6">DEVELOPER</text>
+<text x="155.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">git push / PR</text>
+<text x="155.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">trunk-based</text>
+<text x="155.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">development</text>
+<rect x="60" y="665" width="190" height="100" rx="10" fill="#FFFFFF" stroke="#78909C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="155.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#78909C" text-anchor="middle" letter-spacing="0.6">CLIENTS</text>
+<text x="155.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Payment apps</text>
+<text x="155.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">score each</text>
+<text x="155.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">transaction</text>
+<rect x="400" y="205" width="190" height="100" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="495.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#2E7D32" text-anchor="middle" letter-spacing="0.6">AMAZON S3</text>
+<text x="495.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Data versions</text>
+<text x="495.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">immutable snapshots</text>
+<text x="495.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">+ sha256 manifest</text>
+<rect x="618" y="205" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="713.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER PROCESSING</text>
+<text x="713.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Validate, prepare</text>
+<text x="713.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">8 data checks, time-</text>
+<text x="713.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">ordered 70/15/15 split</text>
+<rect x="836" y="205" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="931.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER TRAINING</text>
+<text x="931.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Train or tune</text>
+<text x="931.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">built-in XGBoost,</text>
+<text x="931.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">early stop on PR-AUC</text>
+<rect x="1054" y="205" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="1149.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER PROCESSING</text>
+<text x="1149.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Evaluate</text>
+<text x="1149.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">PR-AUC on test; F1</text>
+<text x="1149.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">threshold on validation</text>
+<rect x="1272" y="205" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="1367.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER PIPELINES</text>
+<text x="1367.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Quality gate</text>
+<text x="1367.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">PR-AUC at least 0.60</text>
+<text x="1367.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">or the run fails</text>
+<rect x="1490" y="205" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="3"/>
+<text x="1585.0" y="227" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER AI</text>
+<text x="1585.0" y="252" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Model registry</text>
+<text x="1585.0" y="274" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">versions, lineage,</text>
+<text x="1585.0" y="292" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">human approval</text>
+<rect x="400" y="425" width="190" height="100" rx="10" fill="#ECEFF1" stroke="#37474F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="495.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#37474F" text-anchor="middle" letter-spacing="0.6">GITHUB</text>
+<text x="495.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Repo + CI</text>
+<text x="495.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">Tests on every PR;</text>
+<text x="495.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">train workflow</text>
+<rect x="618" y="425" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="3"/>
+<text x="713.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER REAL-TIME</text>
+<text x="713.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Production</text>
+<text x="713.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">blue/green deploy,</text>
+<text x="713.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">auto-rollback on 5XX</text>
+<rect x="836" y="425" width="190" height="100" rx="10" fill="#ECEFF1" stroke="#37474F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="931.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#37474F" text-anchor="middle" letter-spacing="0.6">GITHUB ENVIRONMENT</text>
+<text x="931.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Manual approval</text>
+<text x="931.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">a reviewer releases</text>
+<text x="931.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">to production</text>
+<rect x="1054" y="425" width="190" height="100" rx="10" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="1149.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#00695C" text-anchor="middle" letter-spacing="0.6">SAGEMAKER SERVERLESS</text>
+<text x="1149.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Staging</text>
+<text x="1149.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">endpoint +</text>
+<text x="1149.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">6 integration tests</text>
+<rect x="1272" y="425" width="190" height="100" rx="10" fill="#ECEFF1" stroke="#37474F" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1367.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#37474F" text-anchor="middle" letter-spacing="0.6">GITHUB ACTIONS</text>
+<text x="1367.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Deploy workflow</text>
+<text x="1367.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">staging, tests,</text>
+<text x="1367.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">approval, production</text>
+<rect x="1490" y="425" width="190" height="100" rx="10" fill="#FCE4EC" stroke="#AD1457" stroke-width="1.5"/>
+<text x="1585.0" y="447" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#AD1457" text-anchor="middle" letter-spacing="0.6">AMAZON EVENTBRIDGE</text>
+<text x="1585.0" y="472" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Approval event</text>
+<text x="1585.0" y="494" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">model approved:</text>
+<text x="1585.0" y="512" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">repository_dispatch</text>
+<rect x="400" y="665" width="190" height="100" rx="10" fill="#FFF3E0" stroke="#D84315" stroke-width="1.5"/>
+<text x="495.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#D84315" text-anchor="middle" letter-spacing="0.6">AWS LAMBDA</text>
+<text x="495.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Scoring API</text>
+<text x="495.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">encode, score, flag</text>
+<text x="495.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">at model's threshold</text>
+<rect x="618" y="665" width="190" height="100" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="713.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#2E7D32" text-anchor="middle" letter-spacing="0.6">AMAZON S3</text>
+<text x="713.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Inference logs</text>
+<text x="713.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">every scored</text>
+<text x="713.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">transaction, by hour</text>
+<rect x="836" y="665" width="190" height="100" rx="10" fill="#FFF3E0" stroke="#D84315" stroke-width="1.5"/>
+<text x="931.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#D84315" text-anchor="middle" letter-spacing="0.6">AWS LAMBDA</text>
+<text x="931.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Drift monitor</text>
+<text x="931.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">hourly PSI on</text>
+<text x="931.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">all 31 features</text>
+<rect x="1054" y="665" width="190" height="100" rx="10" fill="#FCE4EC" stroke="#AD1457" stroke-width="1.5"/>
+<text x="1149.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#AD1457" text-anchor="middle" letter-spacing="0.6">AMAZON CLOUDWATCH</text>
+<text x="1149.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Drift alarm</text>
+<text x="1149.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">7 or more of 31</text>
+<text x="1149.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">features drifted</text>
+<rect x="1272" y="665" width="190" height="100" rx="10" fill="#FCE4EC" stroke="#AD1457" stroke-width="1.5"/>
+<text x="1367.0" y="687" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="700" fill="#AD1457" text-anchor="middle" letter-spacing="0.6">AMAZON EVENTBRIDGE</text>
+<text x="1367.0" y="712" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="middle">Retrain rule</text>
+<text x="1367.0" y="734" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">alarm starts</text>
+<text x="1367.0" y="752" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#4B5563" text-anchor="middle">the pipeline</text>
+<path d="M250 255.0H397" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M250 475.0H397" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M250 715.0H397" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M590 255.0H615" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M808 255.0H833" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1026 255.0H1051" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1244 255.0H1269" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1462 255.0H1487" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1585.0 305V422" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1595.0" y="345" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">approved</text>
+<path d="M1490 475.0H1465" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1272 475.0H1247" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1054 475.0H1029" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M836 475.0H811" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M590 715.0H615" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M808 715.0H833" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1026 715.0H1051" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1244 715.0H1269" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M500 425V350H693.0V308" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="512" y="343" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">starts a run</text>
+<path d="M500 665V570H713.0V528" fill="none" stroke="#6B7280" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="512" y="563" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#4B5563" text-anchor="start">invokes endpoint</text>
+<path d="M1462 715.0H1722V128H768.0V202" fill="none" stroke="#D81B60" stroke-width="3" stroke-linejoin="round" marker-end="url(#loop)"/>
+<text x="1150" y="118" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="700" fill="#D81B60" text-anchor="middle">feedback loop: drift alarm starts retraining on the latest data</text>
+<rect x="60" y="815" width="1640" height="52" rx="12" fill="#F9FAFB" stroke="#D1D5DB"/>
+<text x="80" y="847" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12" font-weight="700" fill="#6B7280" text-anchor="start" letter-spacing="0.8">FOUNDATION</text>
+<text x="190" y="847" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="15" font-weight="400" fill="#374151" text-anchor="start">AWS CloudFormation (core + serving stacks) · IAM roles + GitHub OIDC, no stored keys · Amazon SNS email alerts · CloudWatch Logs · S3 versioning</text>
+<rect x="60" y="898" width="22" height="18" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="92" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">Storage</text>
+<rect x="167.39999999999998" y="898" width="22" height="18" rx="4" fill="#E0F2F1" stroke="#00695C" stroke-width="1.5"/>
+<text x="199.39999999999998" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">Amazon SageMaker AI</text>
+<rect x="373.19999999999993" y="898" width="22" height="18" rx="4" fill="#FFF3E0" stroke="#D84315" stroke-width="1.5"/>
+<text x="405.19999999999993" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">Serverless compute</text>
+<rect x="570.8" y="898" width="22" height="18" rx="4" fill="#FCE4EC" stroke="#AD1457" stroke-width="1.5"/>
+<text x="602.8" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">Events and monitoring</text>
+<rect x="793.0" y="898" width="22" height="18" rx="4" fill="#ECEFF1" stroke="#37474F" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="825.0" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">GitHub (outside AWS)</text>
+<path d="M1007.0 907H1047.0" stroke="#D81B60" stroke-width="3" marker-end="url(#loop)"/>
+<text x="1059.0" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="400" fill="#374151" text-anchor="start">Feedback loop</text>
+<text x="1700" y="912" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="13" font-weight="400" fill="#4B5563" text-anchor="end">Thick border = the two artefacts a human approves</text>
+</svg>

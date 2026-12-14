@@ -1,0 +1,8 @@
+# Runtime dependencies for the local scripts and CI.
+# The SageMaker Python SDK is pinned to v2: the pipeline code uses the v2 API
+# (Estimator, Model, workflow steps). v2 is in maintenance mode until 2027-07-05.
+sagemaker>=2.232,<3
+boto3>=1.34
+pandas>=1.5
+numpy>=1.24
+scikit-learn>=1.2

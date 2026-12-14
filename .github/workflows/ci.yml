@@ -1,0 +1,30 @@
+# Continuous integration: runs on every pull request and push to main.
+# No AWS credentials needed: the pipeline-definition test uses moto to fake AWS.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-dev.txt -r app/requirements.txt
+      - name: Lint Python
+        run: ruff check .
+      - name: Lint CloudFormation
+        run: cfn-lint infra/*.yaml
+      - name: Unit, data and pipeline tests
+        run: pytest -q
