@@ -26,7 +26,7 @@ if ROOT not in sys.path:
 from app import demo_core as C  # noqa: E402
 
 # Put your GitHub repository's address here to show a "Source code" link on every page.
-REPO_URL = ""
+REPO_URL = "https://github.com/nsverma/fraud-mlops-aws"
 
 # Validated light-mode colours (diverging pair and status palette from the project's chart rules).
 TOWARDS_FRAUD = "#ec4647"
